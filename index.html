@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stoshua">
+<meta name="theme-color" content="#170d11">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Stoshua Media Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600&family=Inter:wght@300;400;500;600;700&family=Roboto+Condensed:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday home tool, warm and a little cinematic
+   IDEA the living room media shelf: disc spines standing side by side
+   PICTURE a full width shelf of colored spines, lit by search and filters, tap one to pull it out
+   COLOUR deep wine ground at night, warm paper by day, cream ink, signal red for picks
+   TYPE Oswald for spines and titles, Inter for everything else
+   LAYOUT title and search across the top, the shelf beneath, the pulled disc and the list below; phone stacks the same order */
+:root{color-scheme:light dark;--bg:light-dark(#f6efe6,#170d11);--panel:light-dark(#fffaf3,#221419);--ink:light-dark(#2a1218,#f3e6d6);--mute:light-dark(#7a5c60,#b49a92);--line:light-dark(#e3d4c4,#3a2329);--wood:light-dark(#c9a98a,#3b2220);--acc:#e0453b;--chip:light-dark(#efe3d4,#2c1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px);max-width:1240px;margin:0 auto}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:16px 32px}
+.lede{max-width:46ch;text-wrap:balance}
+h1{font:400 clamp(36px,5vw,52px)/1.05 Oswald,Impact,sans-serif;letter-spacing:-.01em;margin:0}
+.lede{color:var(--mute);margin:6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(96px,1fr));gap:10px}
+.stats div{font-size:14px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;white-space:nowrap}
+.stats b{margin-bottom:4px}
+.stats b{display:block;font:400 34px/1 Oswald,sans-serif;color:var(--ink)}
+.controls{display:flex;gap:10px;margin-top:24px}
+.controls input{flex:1}
+input[type=search],select{font:16px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select{appearance:none;-webkit-appearance:none;padding-right:44px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 22px) 52%,calc(100% - 16px) 52%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+button{font:600 15px Inter,sans-serif;cursor:pointer;border-radius:12px;min-height:44px}
+.pick{background:var(--acc);color:#fff;border:0;padding:0 18px;white-space:nowrap}
+.pick:active{transform:translateY(1px)}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.dd{flex:1 1 180px;position:relative}
+.dd summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;padding:0 44px 0 14px;border:1px solid var(--line);border-radius:12px;background-color:var(--panel);background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 22px) 52%,calc(100% - 16px) 52%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+.dd summary::-webkit-details-marker{display:none}
+.dd summary span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd summary:focus{outline:none}
+.dd summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.dd.set summary{border-color:var(--acc);font-weight:600}
+.ddp{margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:6px}
+.ddp label{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:8px;cursor:pointer}
+.ddp label:hover{background:var(--chip)}
+.ddp input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+@media(min-width:701px){.ddp{position:absolute;z-index:10;left:0;right:0;top:100%;box-shadow:0 12px 30px rgba(0,0,0,.25)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.clr{background:none;border:1px solid var(--line);color:var(--acc);padding:0 14px;white-space:nowrap;min-height:48px}
+.lbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.lbar h3{margin:0;white-space:nowrap}
+.sl{font-size:14px;color:var(--mute);margin-top:2px}
+.lclr{background:none;border:0;color:var(--acc);font:600 14px Inter,sans-serif;min-height:0;padding:0 0 0 6px;text-decoration:underline}
+.fsum{display:block;width:100%;margin-top:10px;min-height:44px;border:0;border-radius:12px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--ink);font:600 15px Inter,sans-serif;text-align:center}
+.fsum[hidden]{display:none}
+.list{scroll-margin-top:16px}
+.sortw{position:relative;flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel);display:grid;place-items:center;color:var(--ink)}
+.sortw svg{width:22px;height:22px}
+.sortw select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;padding:0;font-size:16px}
+.sortw:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.chip{background:transparent;color:var(--ink);border:1px solid var(--line);padding:0 14px;font-weight:500;min-height:40px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip[aria-pressed=true]::before{content:"\2713  "}
+.ft{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;font-size:13px;color:var(--mute)}
+.ft button{min-height:38px;padding:0 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;font-size:15px}
+.ft button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ft+.ft{margin-top:8px}
+.vp{justify-content:center;margin:0;padding:10px}
+.vpf{display:block;margin:0 auto 24px;height:calc(100vh - 90px);min-height:560px;border:1px solid var(--line);border-radius:22px;background:#000}
+.vpf[hidden],main[hidden]{display:none}
+.sortw[hidden],.detail[hidden]{display:none}
+.lz{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;align-items:start}
+#az{position:sticky;top:12px;display:flex;flex-direction:column;align-items:stretch;max-height:calc(100vh - 24px);touch-action:none;padding:6px 0;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+#az button{flex:none;height:min(22px,calc((100vh - 40px)/27));min-height:0;border:0;background:none;padding:0;font:600 12px/1 Inter,sans-serif;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+#az button:disabled{color:var(--mute);opacity:.35;cursor:default}
+#az button:not(:disabled):hover{color:var(--acc)}
+.card{scroll-margin-top:12px}
+@media(max-width:700px){.lz{grid-template-columns:26px minmax(0,1fr);gap:8px}#az button{font-size:11px;height:min(22px,calc((100vh - 130px)/27))}}
+@media(max-width:820px){.vp{display:none}}
+
+.ft span{min-width:44px}
+.ft+.shelf{margin-top:12px}
+.shelf{margin-top:26px;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;cursor:grab;align-items:flex-end;gap:0 4px;padding:24px 12px 0;background:linear-gradient(var(--panel),var(--panel)) padding-box;border-radius:16px 16px 6px 6px;border-bottom:14px solid var(--wood);row-gap:18px}
+.shelf::-webkit-scrollbar{display:none}
+.shelf.drag{cursor:grabbing;user-select:none}
+.shelf.drag .sp{pointer-events:none}
+.sp{flex:none;width:52px;height:300px;background-image:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3));border:0;border-radius:4px 4px 2px 2px;padding:10px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;color:#fff;position:relative;transition:transform .25s,opacity .25s,filter .25s;box-shadow:inset -6px 0 0 rgba(0,0,0,.18),inset 2px 0 0 rgba(255,255,255,.18)}
+.sp.wide{width:70px}
+.sp .vt{writing-mode:vertical-rl;transform:rotate(180deg);font:400 25px/1.4 'Roboto Condensed',sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:238px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+.sp .vt.lg{font-size:21px}
+.sp .k{font:700 11px Inter,sans-serif;background:#fff;color:#111;border-radius:3px;padding:2px 3px}
+.sp .who{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.85)}
+.sp .who.s{background:#ffd34d}
+.sp.dim{opacity:.18;filter:saturate(.3)}
+.sp.on{transform:translateY(-16px)}
+.sp:hover{transform:translateY(-8px)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#bbb;vertical-align:-1px}
+.legend i.s{background:#ffd34d}
+.ph{display:none}
+@media(max-width:700px){.ph{display:inline}}
+.detail{margin-top:26px;display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:24px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.case{border-radius:10px;aspect-ratio:2/2.7;display:flex;flex-direction:column;justify-content:space-between;padding:14px;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.case .band4{font:700 12px Inter,sans-serif;background:#000;color:#fff;align-self:stretch;text-align:center;border-radius:4px;padding:4px 0}
+.case .ct{font:400 22px/1.05 Oswald,sans-serif;text-wrap:balance}
+.d2{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}
+.dt .opt{padding-bottom:0}
+.case{aspect-ratio:auto;min-height:200px}
+.dt h2{font:400 clamp(28px,3.4vw,38px)/1.1 Oswald,sans-serif;margin:0;text-wrap:balance}
+.dt .st{font:300 clamp(19px,2.2vw,24px)/1.2 Oswald,sans-serif;letter-spacing:.01em;margin:6px 0 0;color:color-mix(in srgb,var(--ink) 78%,transparent);text-wrap:balance}
+.dt .sub{color:var(--mute);margin:10px 0 18px;line-height:1.75}
+.dt .sub span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px 18px;margin:0}
+.facts dt{font-size:13px;color:var(--mute)}
+.facts dd{margin:0;font-weight:600;white-space:nowrap}
+.meter{height:8px;border-radius:4px;background:var(--chip);margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc)}
+.scores{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 20px;margin:4px 0 16px}
+.scores svg{width:132px;height:132px;flex:none}
+.lgs{flex:1 1 180px;max-width:260px}
+.lg{display:flex;align-items:center;gap:10px;padding:7px 0}
+.lg+.lg{border-top:1px solid var(--line)}
+.lg i{width:12px;height:12px;border-radius:50%;flex:none}
+.lgl{flex:1;white-space:nowrap}
+.lg b{font:400 22px/1 Oswald,sans-serif}
+.ico{font-size:15px;margin-right:6px}
+.opt{padding:0 0 16px;--trk:color-mix(in srgb,var(--ink) 10%,transparent)}
+.opt h4{font:600 13px Inter,sans-serif;color:var(--mute);margin:0 0 12px}
+.ringw svg{display:block;width:100%;max-width:360px;margin:0 auto}
+.rl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin-top:12px}
+.rl b{display:block;font:400 24px/1.1 Oswald,sans-serif}
+.rl span{font-size:13px;color:var(--mute);white-space:nowrap}
+.vb{display:flex;gap:22px}
+.vbars{display:flex;gap:12px}
+.vcol{display:flex;flex-direction:column;align-items:center;gap:6px}
+.vbar{width:36px;height:150px;border-radius:9px;background:var(--trk);display:flex;align-items:flex-end;overflow:hidden}
+.vbar i{display:block;width:100%;border-radius:9px}
+.vl{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:28px}
+.vl span{display:block;font-size:14px;color:var(--mute)}
+.vl b{font:400 24px/1.1 Oswald,sans-serif}
+.hb{position:relative;height:40px;border-radius:10px;background:var(--trk);overflow:hidden}
+.hb+.hb{margin-top:8px}
+.hb i{position:absolute;inset:0 auto 0 0;border-radius:10px}
+.hbt,.hbv{position:absolute;top:0;line-height:40px}
+.hbt{left:12px;font-weight:600;color:#1a1014}
+.hbt.off{color:var(--ink)}
+.hbv{right:12px;font:400 20px/40px Oswald,sans-serif}
+.hbv.on{color:#1a1014}
+.log{margin:0 0 16px;font-size:17px;max-width:60ch;text-wrap:balance}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;align-items:start}
+.grp h4{font:600 13px Inter,sans-serif;color:var(--mute);margin:0 0 4px}
+.grp dl{margin:0}
+.grp dl div:first-child{border-top:0;padding-top:0}
+.grp dl div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
+.grp dt{font-size:13px;color:var(--mute);flex:none}
+.grp dd{margin:0;font-weight:600;text-align:right;text-wrap:balance}
+.star{margin:0;border-top:1px solid var(--line)}
+.star div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0}
+.star dt{font-size:13px;color:var(--mute);flex:none}
+.star dd{margin:0;font-weight:600;text-align:right;text-wrap:balance}
+.groups{padding-bottom:9px}
+.lt{margin:0 0 16px}
+.d2 .log{font-size:19px;line-height:1.5;max-width:62ch;margin:0 0 16px;text-wrap:pretty}
+.fxs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;padding-top:16px;border-top:1px solid var(--line)}
+.fx h4,.rel h4{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 4px}
+.fx p{margin:0;font-weight:600;line-height:1.5;text-wrap:pretty}
+.fx i{font-style:normal;color:var(--mute)}
+.fx.all{grid-column:1/-1}
+.d2 .log{text-wrap:balance}
+.rel{margin-top:20px}
+@media(max-width:700px){.d2 .log{font-size:17px}.fxs{grid-template-columns:minmax(0,1fr);gap:12px}.fx p{font-size:15px}.relg{grid-template-columns:minmax(0,1fr)!important}}
+
+.lt button{min-width:44px}
+.rows{margin:0}
+.rows div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+.rows dt,.tl dt,.cols3 dt{font-size:13px;color:var(--mute);flex:none}
+.rows dd{margin:0;font-weight:600;text-align:right;text-wrap:balance}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 6px}
+.tl{background:var(--chip);border-radius:12px;padding:10px 12px}
+.tl dd,.cols3 dd{margin:3px 0 0;font-weight:600}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+.prose{margin:0 0 14px;max-width:70ch;color:var(--mute)}
+.prose b{font-weight:600;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pan{border:1px solid var(--line);border-radius:14px;padding:12px 16px 4px}
+.pan h4{font:600 13px Inter,sans-serif;color:var(--mute);margin:0 0 4px}
+.pan .rows div:first-child{border-top:0}
+.side{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:start}
+.side .rel{margin-top:0}
+.relg.one{grid-template-columns:minmax(0,1fr)}
+.cols3{display:grid;grid-template-columns:1fr 2fr 1fr;gap:18px;margin:0;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:700px){.two,.side,.cols3{grid-template-columns:minmax(0,1fr)}.side .rel{margin-top:4px}}
+.d2 .status{margin-top:18px}
+@media(min-width:701px){.detail{position:relative}.d2 .status{position:absolute;top:22px;right:22px;margin:0}.dt h2,.dt .st{padding-right:250px}}
+.rel{margin-top:20px}
+.rel h4{font:600 13px Inter,sans-serif;color:var(--mute);margin:0 0 8px}
+.relg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.rc{display:grid;grid-template-columns:8px minmax(0,1fr);gap:10px;align-items:stretch;text-align:left;padding:10px 12px 10px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;min-height:60px}
+.rc:hover{border-color:var(--acc)}
+.rc i{border-radius:3px}
+.rc span{display:grid;gap:3px;align-content:center}
+.rc b,.rc small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc b{font-weight:600;font-size:15px}
+.rc small{font-size:13px;color:var(--mute)}
+@media(max-width:999px){.relg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.status{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--chip)}
+.status.home{background:#2f8f5a;color:#fff}
+.list{margin-top:26px}
+.list h3{font:400 24px/1.1 Oswald,sans-serif;margin:0 0 12px}
+.card{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 12px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;color:var(--ink);font:inherit;border-radius:0;min-height:56px}
+.card:hover{background:color-mix(in srgb,var(--chip) 50%,transparent)}
+.card .sw{width:10px;align-self:stretch;min-height:36px;border-radius:3px}
+.card .tx{display:grid;gap:4px;padding:2px 0}
+.card .tx>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .t{font-weight:600}
+.card .m{font-size:14px;color:var(--mute)}
+.card .sc{width:64px;align-self:stretch;min-height:60px;border-radius:12px;background:var(--chip);display:grid;place-content:center;justify-items:center;gap:5px;padding:8px 0}
+.card .sc b{font:400 22px/1 Oswald,sans-serif;color:var(--ink)}
+.card .sc small{font-size:12px;line-height:1;color:var(--mute)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.foot{font-size:13px;color:var(--mute);margin-top:22px}
+@media(max-width:700px){
+.band{padding:18px 14px 96px}
+h1{font-size:34px}
+.lede{font-size:15px}
+header{grid-template-columns:minmax(0,1fr);gap:12px}
+.stats{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{padding:10px 12px;font-size:13px}
+.stats b{font-size:26px}
+.controls{margin-top:16px}
+.pick{position:fixed;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:5;min-height:54px;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.filters{flex-direction:column;align-items:stretch;gap:8px}
+.dd{flex:none}
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-inline:14px;flex:1}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;padding:0 13px;font-size:14px}
+.shelf{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding:22px 10px 0;margin-inline:-14px;border-radius:0;border-bottom-width:12px;scrollbar-width:none}
+.shelf::-webkit-scrollbar{display:none}
+.sp{flex:none;scroll-snap-align:start;width:50px;height:280px}
+.sp.wide{width:64px}
+.sp .vt{font-size:23px;max-height:220px}
+.sp .vt.lg{font-size:19px}
+.legend{font-size:13px;gap:12px}
+.legend .tap{display:none}
+.detail{grid-template-columns:minmax(0,1fr);padding:16px;margin-top:18px;gap:0}
+.case{display:none}
+.dt h2{font-size:28px}
+.dt .sub{font-size:15px}
+.scores svg{width:108px;height:108px}
+.lgs{max-width:none}
+.lg b{font-size:20px}
+.status{display:block;text-align:center;padding:10px 12px}
+.d2{border-top:0;padding-top:0;margin-top:16px}
+.groups{grid-template-columns:minmax(0,1fr);gap:18px}
+.log{font-size:16px}
+.list{margin-top:20px}
+.card{grid-template-columns:8px minmax(0,1fr) auto;padding:14px 0;gap:14px}
+.card .m{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.sp{transition:none}}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior-y:none}
+html{background:#170d11;color-scheme:dark}
+</style>
+</head>
+<body>
+<main class="band">
+  <header>
+    <div>
+      <h1>Stoshua Media Library</h1>
+      <p class="lede">Search and sort our growing collection of physical discs to find the right mood at any moment.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search titles, actors, directors" aria-label="Search the library">
+    <button class="pick" id="pick" type="button">Random pick</button>
+  </div>
+  <div class="filters" id="filters"></div>
+  <button type="button" class="fsum" id="fs" hidden></button>
+
+  <div class="shelf" id="shelf" role="list" aria-label="Disc shelf"></div>
+
+  <section class="detail" id="detail" aria-live="polite"></section>
+
+  <section class="list">
+    <div class="lbar"><div><h3 id="lh">Full Library</h3><div class="sl"><span id="sl"></span> <button type="button" class="lclr" id="lclr" hidden>Clear filters</button></div></div><div class="sortw" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <select id="sort" aria-label="Sort">
+        <option value="score">Top rated</option>
+        <option value="pic">Best picture</option>
+        <option value="short">Shortest first</option>
+        <option value="new">Newest first</option>
+        <option value="az">A to Z</option>
+      </select></div></div>
+    <div class="lz"><nav id="az" aria-label="Jump to letter"></nav><div id="list"></div></div>
+  </section>
+  <p class="foot">Audience and Critics are the Rotten Tomatoes Popcornmeter and Tomatometer as of Nov 30 2026, averaged across films in a set. Picture is the Mighty Chroma picture score where reviewed.</p>
+</main>
+<script>
+
+
+{
+const D=[
+{id:'httyd1',log:"A Viking teen befriends the dragon he was supposed to kill.",stu:"DreamWorks",cast:'Jay Baruchel, Gerard Butler, America Ferrera',ser:'Dragon',s:'Dragon',t:'How to Train Your Dragon',yr:'2010',y:2010,f:1,who:'Josh',ed:'4K',hdr:'HDR10',au:'',pic:82,pop:91,tom:99,rt:98,r:'PG',g:['Animated','Family','Adventure'],dir:'Dean DeBlois, Chris Sanders',arr:'2026-12-03',c:'#1f5f7a'},
+{id:'httyd2',log:"Hiccup and Toothless find a hidden dragon sanctuary, and a warlord who wants it.",stu:"DreamWorks",cast:'Jay Baruchel, Cate Blanchett, Gerard Butler',ser:'Dragon',s:'Dragon 2',t:'How to Train Your Dragon 2',yr:'2014',y:2014,f:1,who:'Josh',ed:'4K',hdr:'HDR10',au:'DTS:X',pic:80,pop:90,tom:92,rt:102,r:'PG',g:['Animated','Family','Adventure'],dir:'Dean DeBlois',arr:'2026-12-03',c:'#2b4f8c'},
+{id:'httyd3',log:"Toothless meets a mate while Hiccup searches for a safe home for every dragon.",stu:"DreamWorks",cast:'Jay Baruchel, America Ferrera, F. Murray Abraham',ser:'Dragon',s:'Dragon 3',t:'How to Train Your Dragon 3',sub:'The Hidden World',yr:'2019',y:2019,f:1,who:'Josh',ed:'4K',hdr:'HDR10',au:'',pic:94,pop:87,tom:90,rt:104,r:'PG',g:['Animated','Family','Adventure'],dir:'Dean DeBlois',arr:'2026-12-03',c:'#3b3a8f'},
+{id:'mario',log:"Two Brooklyn plumbers fall into the Mushroom Kingdom and take on Bowser.",stu:"Illumination",cast:'Chris Pratt, Anya Taylor-Joy, Jack Black',ser:'Mario',s:'Super Mario Bros.',t:'The Super Mario Bros. Movie',yr:'2023',y:2023,f:1,who:'Josh',ed:'Power Up Edition',hdr:'Dolby Vision',au:'Atmos',pic:96,pop:95,tom:58,rt:92,r:'PG',g:['Animated','Family','Comedy','Adventure'],dir:'Aaron Horvath, Michael Jelenic',arr:'2026-12-03',c:'#b7322c'},
+{id:'dune',log:"A young heir joins the desert people of Arrakis and rises against an empire.",stu:"Warner Bros.",set:"Dune (2021), Dune: Part Two (2024)",cast:'Timothée Chalamet, Zendaya, Rebecca Ferguson',ser:'Dune',s:'Dune 1 and 2',t:'Dune Part One and Part Two',sub:'2 film set',yr:'2021 · 2024',y:2024,f:2,who:'Josh',ed:'2 film set',hdr:'Dolby Vision',au:'Atmos',pic:98,pop:93,tom:88,rt:321,r:'PG-13',g:['Sci-fi','Epic','Drama'],dir:'Denis Villeneuve',arr:'2026-12-03',c:'#a8672a'},
+{id:'zoo',log:"A rookie rabbit cop and a con artist fox crack a missing mammals case.",stu:"Disney",cast:'Ginnifer Goodwin, Jason Bateman, Idris Elba',t:'Zootopia',yr:'2016',y:2016,f:1,who:'Josh',ed:'4K',hdr:'HDR10',au:'Atmos',pic:null,pop:92,tom:98,rt:108,r:'PG',g:['Animated','Family','Comedy','Mystery'],dir:'Byron Howard, Rich Moore',arr:'2026-12-03',c:'#2f7a5a'},
+{id:'1917',log:"Two soldiers cross enemy lines to stop a doomed attack, told as one continuous shot.",stu:"Universal",cast:'George MacKay, Dean-Charles Chapman, Colin Firth',t:'1917',yr:'2019',y:2019,f:1,who:'Josh',ed:'4K',hdr:'HDR10+',au:'Atmos',pic:null,pop:88,tom:88,rt:119,r:'R',g:['War','Drama','Thriller'],dir:'Sam Mendes',arr:'2026-12-03',c:'#5e5a45'},
+{id:'fury',log:"A road war across the wasteland as Max and Furiosa run from a tyrant.",stu:"Warner Bros.",cast:'Tom Hardy, Charlize Theron, Nicholas Hoult',ser:'MadMax',s:'Fury Road',t:'Mad Max Fury Road',yr:'2015',y:2015,f:1,who:'Josh',ed:'4K',hdr:'HDR10',au:'Atmos',pic:80,pop:86,tom:97,rt:120,r:'R',g:['Action','Sci-fi'],dir:'George Miller',arr:'2026-12-03',c:'#c2561e'},
+{id:'jw4',log:"John Wick fights across the globe for a way out from under the High Table.",stu:"Lionsgate",cast:'Keanu Reeves, Donnie Yen, Bill Skarsgård',ser:'Wick',t:'John Wick Chapter 4',yr:'2023',y:2023,f:1,who:'Josh',ed:'4K',hdr:'Dolby Vision',au:'Atmos',pic:98,pop:93,tom:94,rt:169,r:'R',g:['Action','Thriller'],dir:'Chad Stahelski',arr:'2026-12-03',c:'#1d2a3d'},
+{id:'jw13',log:"A retired hitman comes back for revenge and gets pulled into the underworld again.",stu:"Lionsgate",set:"John Wick, Chapter 2, Chapter 3: Parabellum",cast:'Keanu Reeves, Ian McShane, Halle Berry',ser:'Wick',s:'John Wick 1 to 3',t:'John Wick Chapters 1 to 3',sub:'3 film set',yr:'2014 · 2017 · 2019',y:2019,f:3,who:'Josh',ed:'3 film set',hdr:'Dolby Vision',au:'Atmos',pic:91,pop:87,tom:88,rt:354,r:'R',g:['Action','Thriller'],dir:'Chad Stahelski',arr:'2026-12-03',c:'#3a2236'},
+{id:'io2',log:"New emotions take over headquarters as Riley turns thirteen.",stu:"Pixar",cast:'Amy Poehler, Maya Hawke, Phyllis Smith',t:'Inside Out 2',yr:'2024',y:2024,f:1,who:'Josh',ed:'Import',hdr:'Dolby Vision',au:'Atmos',pic:null,pop:94,tom:91,rt:96,r:'PG',g:['Animated','Family','Comedy'],dir:'Kelsey Mann',arr:'2026-12-03',c:'#7a3f9a'},
+{id:'kpop',log:"A K-pop trio secretly protects the world from demons with their music.",stu:"Sony Pictures Animation",cast:'Arden Cho, May Hong, Ji-young Yoo',t:'KPop Demon Hunters',yr:'2025',y:2025,f:1,who:'Josh',ed:'Criterion',hdr:'Dolby Vision',au:'Atmos',pic:null,pop:99,tom:92,rt:100,r:'PG',g:['Animated','Musical','Action'],dir:'Maggie Kang, Chris Appelhans',arr:'2026-12-03',c:'#b03a74'},
+{id:'walle',log:"A lonely trash robot follows the robot he loves across the galaxy.",stu:"Pixar",cast:'Ben Burtt, Elissa Knight, Jeff Garlin',t:'WALL·E',yr:'2008',y:2008,f:1,who:'Josh',ed:'Criterion',hdr:'HDR10+',au:'Atmos',pic:null,pop:90,tom:95,rt:98,r:'G',g:['Animated','Family','Sci-fi'],dir:'Andrew Stanton',arr:'2026-12-08',c:'#6b6a3a'},
+{id:'mu',log:"Mike and Sulley meet as rivals in college scare school.",stu:"Pixar",cast:'Billy Crystal, John Goodman, Helen Mirren',t:'Monsters University',yr:'2013',y:2013,f:1,who:'Josh',ed:'4K',hdr:'HDR10',au:'Atmos',pic:null,pop:81,tom:80,rt:104,r:'G',g:['Animated','Family','Comedy'],dir:'Dan Scanlon',arr:'2026-12-10',c:'#2a6f9e'},
+{id:'furiosa',log:"Young Furiosa is taken from her home and fights her way back across the wasteland.",stu:"Warner Bros.",cast:'Anya Taylor-Joy, Chris Hemsworth, Tom Burke',ser:'MadMax',t:'Furiosa',sub:'A Mad Max Saga',yr:'2024',y:2024,f:1,who:'Josh',ed:'4K',hdr:'Dolby Vision',au:'Atmos',pic:98,pop:88,tom:90,rt:148,r:'R',g:['Action','Sci-fi'],dir:'George Miller',arr:'2027-01-02',c:'#8c3b1c'},
+{id:'opp',log:"The physicist who led the atomic bomb project, and what it cost him.",stu:"Universal",cast:'Cillian Murphy, Emily Blunt, Robert Downey Jr.',t:'Oppenheimer',yr:'2023',y:2023,f:1,who:'Stacey',ed:'4K',hdr:'',au:'',pic:null,pop:91,tom:93,rt:180,r:'R',g:['Drama','History'],dir:'Christopher Nolan',arr:'2026-12-01',c:'#8a3a1e'},
+{id:'mummy',log:"An adventurer and a librarian keep waking ancient curses.",stu:"Universal",set:"The Mummy, The Mummy Returns, Tomb of the Dragon Emperor",cast:'Brendan Fraser, Rachel Weisz, John Hannah',ser:'Mummy',s:'The Mummy 1 to 3',t:'The Mummy Trilogy',sub:'3 film set',yr:'1999 · 2001 · 2008',y:2008,f:3,who:'Stacey',ed:'3 film set',hdr:'',au:'',pic:null,pop:56,tom:41,rt:366,r:'PG-13',g:['Adventure','Action','Comedy'],dir:'Stephen Sommers, Rob Cohen',arr:'2026-12-01',c:'#7a5a2a'},
+{id:'br2049',log:"A replicant hunter uncovers a secret that leads him to a long-missing blade runner.",stu:"Warner Bros.",cast:'Ryan Gosling, Harrison Ford, Ana de Armas',ser:'BR',t:'Blade Runner 2049',yr:'2017',y:2017,f:1,who:'Stacey',ed:'4K',hdr:'HDR10',au:'',pic:86,pop:88,tom:88,rt:164,r:'R',g:['Sci-fi','Drama'],dir:'Denis Villeneuve',arr:'2026-12-01',c:'#b0582a'},
+{id:'inter',log:"A pilot leaves his family to find humanity a new home through a wormhole.",stu:"Paramount",cast:'Matthew McConaughey, Anne Hathaway, Jessica Chastain',t:'Interstellar',yr:'2014',y:2014,f:1,who:'Stacey',ed:'4K',hdr:'',au:'',pic:null,pop:87,tom:73,rt:169,r:'PG-13',g:['Sci-fi','Drama','Epic'],dir:'Christopher Nolan',arr:'2026-12-05',c:'#1e2f45'},
+{id:'galaxy',log:"Mario and friends blast off on a galaxy-hopping adventure.",stu:"Illumination",cast:'Chris Pratt, Anya Taylor-Joy, Jack Black',ser:'Mario',s:'Mario Galaxy',t:'The Super Mario Galaxy Movie',yr:'2026',y:2026,f:1,who:'Stacey',ed:'Collector’s Edition',hdr:'',au:'',pic:null,pop:87,tom:42,rt:null,r:'PG',g:['Animated','Family','Comedy','Adventure'],dir:'Aaron Horvath, Michael Jelenic',arr:'2026-12-14',c:'#4a3a9a'},
+{id:'clue',log:"A Beverly Hills teen plays matchmaker and learns a few things herself.",stu:"Paramount",cast:'Alicia Silverstone, Paul Rudd, Brittany Murphy',t:'Clueless',sub:'30th Anniversary',yr:'1995',y:1995,f:1,who:'Stacey',ed:'SteelBook',hdr:'',au:'',pic:null,pop:76,tom:82,rt:97,r:'PG-13',g:['Comedy','Romance'],dir:'Amy Heckerling',arr:null,c:'#c0468a'},
+{id:'into',log:"Miles Morales becomes Spider-Man and meets others from across the multiverse.",stu:"Sony Pictures Animation",cast:'Shameik Moore, Jake Johnson, Hailee Steinfeld',ser:'Spider',s:'Into the Spider‑Verse',t:'Spider‑Man Into the Spider‑Verse',yr:'2018',y:2018,f:1,who:'Stacey',ed:'4K',hdr:'HDR10',au:'',pic:92,pop:93,tom:97,rt:117,r:'PG',g:['Animated','Action','Family'],dir:'Persichetti, Ramsey, Rothman',arr:null,c:'#c0392b'},
+{id:'across',log:"Miles clashes with a society of Spider-People over how to save the multiverse.",stu:"Sony Pictures Animation",cast:'Shameik Moore, Hailee Steinfeld, Oscar Isaac',ser:'Spider',s:'Across the Spider‑Verse',t:'Spider‑Man Across the Spider‑Verse',yr:'2023',y:2023,f:1,who:'Stacey',ed:'4K',hdr:'Dolby Vision',au:'',pic:95,pop:95,tom:95,rt:140,r:'PG',g:['Animated','Action','Family'],dir:'Dos Santos, Powers, Thompson',arr:null,c:'#6a2fa0'},
+{id:'ts3',log:"Andy leaves for college and the toys land in a day care.",stu:"Pixar",cast:'Tom Hanks, Tim Allen, Joan Cusack',ser:'Toy',t:'Toy Story 3',yr:'2010',y:2010,f:1,who:'Stacey',ed:'4K',hdr:'HDR10',au:'',pic:83,pop:90,tom:98,rt:103,r:'G',g:['Animated','Family','Comedy'],dir:'Lee Unkrich',arr:null,c:'#5a9a2a'},
+{id:'ts5',log:"The toys face a new rival for a kid's attention: tech.",stu:"Pixar",cast:'Tom Hanks, Tim Allen, Joan Cusack',ser:'Toy',t:'Toy Story 5',yr:'2026',y:2026,f:1,who:'Stacey',ed:'DVD, 4K swap requested',hdr:'',au:'',pic:null,pop:94,tom:92,rt:null,r:'PG',g:['Animated','Family','Comedy'],dir:'Pixar',arr:null,c:'#2f8f7a'}
+];
+const per=d=>d.rt==null?null:d.rt/d.f;
+const serCount={};for(const d of D)if(d.ser)serCount[d.ser]=(serCount[d.ser]||0)+d.f;
+const G=g=>[g,d=>d.g.includes(g)];
+const DD=[
+['genre','Genre',['Animated','Action','Sci-fi','Comedy','Drama','Family','Adventure','Thriller'].map(G)],
+['len','Length',[['Under 1h 45m',d=>per(d)!=null&&per(d)<=105],['Under 2 hours',d=>per(d)!=null&&per(d)<=120],['2 hours and up',d=>per(d)!=null&&per(d)>120]]],
+['hl','Highlights',[['Marathon sets',d=>d.f>1||(d.ser&&serCount[d.ser]>1)],['Best picture',d=>(d.pic||0)>=94],['Best audio',d=>/Atmos|DTS:X/.test(d.au)],['Top rated',d=>avg(d)>=90]]]];
+const S={q:'',f:{genre:[],len:[],hl:[]},sort:'score',sel:null};
+try{const v=JSON.parse(localStorage.getItem('lib5')||'{}');Object.assign(S,v)}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date();today.setHours(0,0,0,0);
+const fmt=iso=>new Date(iso+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const home=d=>d.arr&&new Date(d.arr+'T00:00:00')<=today;
+const rel=d=>{if(home(d))return'On the shelf';if(!d.arr)return'Shipping';const t=new Date(d.arr+'T00:00:00'),n=Math.round((t-today)/864e5),day=t.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).replace(',','');return'Arrives '+(n===1?'tomorrow':n+' days')+' · '+day};
+const status=rel;
+const avg=d=>Math.round((d.pop+d.tom)/2);
+const hm=m=>m==null?'':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m';
+const save=()=>{try{localStorage.setItem('lib5',JSON.stringify({f:S.f,sort:S.sort}))}catch(e){}};
+const match=d=>{const q=S.q.trim().toLowerCase();const hay=[d.t,d.sub||'',d.dir,d.g.join(' '),d.ed,d.yr,d.cast].join(' ').toLowerCase();return(!q||hay.includes(q))&&DD.every(([k,,o])=>{const on=o.filter(x=>S.f[k].includes(x[0]));return!on.length||(k==='hl'?on.every(x=>x[1](d)):on.some(x=>x[1](d)))})};
+const sorters={score:(a,b)=>avg(b)-avg(a),pic:(a,b)=>(b.pic||0)-(a.pic||0)||avg(b)-avg(a),short:(a,b)=>(a.rt??999)-(b.rt??999),new:(a,b)=>b.y-a.y,az:(a,b)=>a.t.localeCompare(b.t)};
+
+$('filters').innerHTML=DD.map(([k,lab,o])=>`<details class="dd" data-k="${k}"><summary><span>${lab}</span></summary><div class="ddp">${o.map(x=>`<label><input type="checkbox" value="${x[0]}">${x[0]}</label>`).join('')}</div></details>`).join('');
+const clr=document.createElement('button');clr.type='button';clr.className='clr';clr.textContent='Reset';clr.setAttribute('aria-label','Reset filters, search and sort');$('q').after(clr);
+$('shelf').innerHTML=D.map(d=>`<button type="button" role="listitem" class="sp${d.f>1?' wide':''}" data-id="${d.id}" style="background-color:${d.c}" aria-label="${esc(d.t)}"><span class="k">4K</span><span class="vt${(d.s||d.t).length>20?' lg':''}">${esc(d.s||d.t)}</span><span></span></button>`).join('');
+$('sort').value=S.sort;
+{const sh=$('shelf');let dn=false,mv=false,x0=0,l0=0;
+sh.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;dn=true;mv=false;x0=e.clientX;l0=sh.scrollLeft});
+addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-x0;if(!mv&&Math.abs(dx)<6)return;mv=true;sh.classList.add('drag');sh.scrollLeft=l0-dx});
+addEventListener('pointerup',()=>{dn=false;sh.classList.remove('drag')});
+sh.addEventListener('click',e=>{if(mv){e.stopPropagation();e.preventDefault();mv=false}},true);
+sh.addEventListener('dragstart',e=>e.preventDefault())}
+const films=D.reduce((n,d)=>n+d.f,0),onShelf=D.filter(home).length;
+$('stats').innerHTML=`<div><b>${D.length}</b>sets</div><div><b>${films}</b>movies</div><div><b>${onShelf}</b>available</div>`;
+
+let lv=1;try{lv=+localStorage.getItem('lv')||1}catch(e){}
+function detail(){
+  const d=D.find(x=>x.id===S.sel);$('detail').hidden=!d;if(!d)return;
+  const fin=d.f===1&&d.rt!=null?new Date(Date.now()+d.rt*6e4).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
+  const meta=[d.yr,d.r,d.rt!=null?hm(d.rt)+(d.f>1?' total':''):'Runtime TBA',...(fin?['ends '+fin]:[])].join(' · ');
+  const names=x=>(x.dir+', '+x.cast).split(', ');
+  const rel8=D.filter(x=>x.id!==d.id).map(x=>{const dn=names(d),why=x.ser&&x.ser===d.ser?'Same series':x.dir.split(', ').some(n=>d.dir.split(', ').includes(n))?'Same director':x.cast.split(', ').find(n=>d.cast.split(', ').includes(n))||'';return{x,why:why==='Same series'||why==='Same director'?why:why?'With '+why:'Similar mood',sc:(x.ser&&x.ser===d.ser?10:0)+names(x).filter(n=>dn.includes(n)).length*3+x.g.filter(g=>d.g.includes(g)).length+(x.r===d.r?1:0)}}).filter(r=>r.sc>=1).sort((a,b)=>b.sc-a.sc||avg(b.x)-avg(a.x)).slice(0,4);
+  const ed=d.ed==='4K'?'4K Ultra HD':/swap/.test(d.ed)?d.ed:d.ed+' · 4K Ultra HD';
+  const cred=[['Directed by',d.dir],['Starring',d.cast],['Studio',d.stu]],disc=[['Edition',ed],['In this set',d.set],['HDR',d.hdr],['Audio',d.au]].filter(f=>f[1]);
+  const plot=`<p class="log">${esc(d.log)}</p>`,rows=a=>`<dl class="rows">${a.map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>`,tiles=a=>`<dl class="tiles">${a.map(f=>`<div class="tl"><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('')}</dl>`,pills=`<div class="pills">${[ed,d.hdr,d.au].filter(Boolean).map(p=>`<span class="pill">${esc(p)}</span>`).join('')}</div>`;
+  const rel=c=>rel8.length?`<section class="rel"><h4>Related on the shelf</h4><div class="relg ${c||''}">${rel8.map(r=>`<button type="button" class="rc" data-id="${r.x.id}"><i style="background:${r.x.c}"></i><span><b>${esc(r.x.s||r.x.t)}</b><small>${esc(r.why)} · ${avg(r.x)}%</small></span></button>`).join('')}</div></section>`:'';
+  const ppl=v=>esc(String(v).split(/,\s*/).join(' · '));
+  const blk=(l,h)=>`<div class="fx${l==='Cast'?' all':''}"><h4>${l}</h4><p>${h}</p></div>`;
+  const lay=()=>plot+`<div class="fxs">${blk('Cast',ppl(d.cast))}${blk('Director',ppl(d.dir))}${blk('Disc',[ed,d.hdr,d.au].filter(Boolean).map(esc).join(' · '))}${d.set?blk('In this set',esc(d.set)):''}</div>`+rel();
+  const M=[['🍿','Audience',d.pop,'#f2b632',46],['🍅','Critics',d.tom,'#e0453b',34],['📺','Picture',d.pic,'#3aa6b9',22]];
+  const pv=v=>v!=null?v+'%':'n/a';
+  const optC=M.map(r=>`<div class="hb"><i style="width:${r[2]||0}%;background:${r[3]}"></i><span class="hbt${r[2]==null?' off':''}">${r[0]} ${r[1]}</span><span class="hbv${(r[2]||0)>=65?' on':''}" style="${(r[2]||0)>=65?`right:calc(${100-r[2]}% + 12px)`:r[2]!=null?`left:calc(${r[2]}% + 10px);right:auto`:''}">${pv(r[2])}</span></div>`).join('');
+  $('detail').innerHTML=`<div class="case" style="background:${d.c}"><span class="band4">4K ULTRA HD</span></div>
+  <div class="dt"><h2>${esc(d.t)}</h2>${d.sub?`<p class="st">${esc(d.sub)}</p>`:''}<p class="sub"><span>${esc(meta)}</span><span>${esc(d.g.join(', '))}</span></p>
+  <div class="opt">${optC}</div>
+  </div><div class="d2">${lay()}<span class="status${home(d)?' home':''}">${home(d)?'':`<span aria-hidden="true">${d.arr?'⏳':'📦'} </span>`}${esc(status(d))}</span></div>`;
+}
+let shelfMoved=false;
+function render(){
+  const any=DD.some(([k])=>S.f[k].length);for(const e of $('filters').querySelectorAll('.dd')){const k=e.dataset.k,v=S.f[k],lab=DD.find(x=>x[0]===k)[1];e.classList.toggle('set',!!v.length);e.querySelector('summary span').textContent=!v.length?lab:v.length<3?v.join(', '):lab+' · '+v.length;for(const c of e.querySelectorAll('input'))c.checked=v.includes(c.value)}
+  clr.hidden=!any&&!S.q&&S.sort==='score';
+  let hits=D.filter(match).sort(sorters[S.sort]);
+  if(S.f.hl.includes('Marathon sets'))hits.sort((a,b)=>(a.ser||a.id).localeCompare(b.ser||b.id)||a.y-b.y);
+  const ids=new Set(hits.map(d=>d.id));
+  for(const s of $('shelf').children){s.classList.toggle('dim',!ids.has(s.dataset.id));s.classList.toggle('on',s.dataset.id===S.sel)}
+  {const sh=$('shelf'),kids=[...sh.children],was=new Map(kids.map(e=>[e,e.offsetLeft])),rank=new Map(D.map((d,i)=>[d.id,i]));
+   const want=[...kids].sort((a,b)=>(ids.has(b.dataset.id)-ids.has(a.dataset.id))||rank.get(a.dataset.id)-rank.get(b.dataset.id));
+   if(want.some((e,i)=>e!==kids[i])){for(const e of want)sh.appendChild(e);
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const e of want){const dx=was.get(e)-e.offsetLeft;if(dx)e.animate([{translate:dx+'px 0'},{translate:'0 0'}],{duration:Math.min(700,320+Math.abs(dx)*.5),easing:'cubic-bezier(.2,.8,.2,1)'})}
+    shelfMoved=true}}
+    const az=t=>t.replace(/^The /,'');
+  $('list').innerHTML=[...D].sort((a,b)=>az(a.t).localeCompare(az(b.t),undefined,{numeric:true})).map(d=>`<button type="button" class="card" data-id="${d.id}" data-l="${/^[A-Z]/i.test(az(d.t))?az(d.t)[0].toUpperCase():'#'}"><span class="sw" style="background:${d.c}"></span><span class="tx"><span class="t">${esc(d.t)}</span><span class="m">${esc(d.yr)} · ${esc(d.r)} · ${d.rt!=null?hm(d.rt):"Runtime TBA"}</span><span class="m">${esc(rel(d))}</span></span><span class="sc" aria-label="Average score ${avg(d)} percent"><b>${avg(d)}%</b><small>avg</small></span></button>`).join('');
+  const act=[...DD.flatMap(([k])=>S.f[k]),...(S.q.trim()?['“'+S.q.trim()+'”']:[])];
+  $('sl').textContent=D.length+' sets, A to Z';{const have=new Set([...$('list').children].map(e=>e.dataset.l));$('az').innerHTML=['#',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>`<button type="button" data-j="${c}" ${have.has(c)?'':'disabled'} aria-label="${c==='#'?'Numbers':c}">${c}</button>`).join('')}$('fs').hidden=!!hits.length;$('fs').textContent='Nothing on the shelf matches. Tap to reset.';
+  detail();save();
+  const sh=$('shelf');if(shelfMoved&&ids.size<D.length){shelfMoved=false;sh.scrollTo({left:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}else if(sh.scrollWidth>sh.clientWidth){shelfMoved=false;const mid=sh.scrollLeft+sh.clientWidth/2,ctr=e=>e.offsetLeft-sh.offsetLeft+e.offsetWidth/2;let sp=sh.querySelector('[data-id="'+S.sel+'"]');if(!sp||!ids.has(S.sel)){const lit=[...sh.children].filter(e=>ids.has(e.dataset.id));if(lit.length)sp=lit.reduce((a,e)=>Math.abs(ctr(e)-mid)<Math.abs(ctr(a)-mid)?e:a)}if(sp)sh.scrollTo({left:ctr(sp)-sh.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+}
+function select(id,scroll){S.sel=id;render();if(scroll)$('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'})}
+$('q').addEventListener('input',e=>{S.q=e.target.value;render()});
+$('sort').addEventListener('change',e=>{S.sort=e.target.value;render()});
+$('filters').addEventListener('change',e=>{const dd=e.target.closest('.dd');if(!dd)return;S.f[dd.dataset.k]=[...dd.querySelectorAll('input:checked')].map(c=>c.value);render()});
+document.addEventListener('click',e=>{for(const d of document.querySelectorAll('.dd[open]'))if(!d.contains(e.target))d.open=false});
+$('fs').addEventListener('click',()=>clr.click());
+$('lclr').addEventListener('click',()=>clr.click());
+clr.addEventListener('click',()=>{S.f={genre:[],len:[],hl:[]};S.q='';S.sort='score';$('q').value='';$('sort').value='score';render()});
+$('shelf').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)select(b.dataset.id,true)});
+$('detail').addEventListener('click',e=>{const l=e.target.closest('[data-l]');const n=e.target.closest('[data-q]');if(n){S.q=n.dataset.q;$('q').value=S.q;render();return}if(l){lv=+l.dataset.l;try{localStorage.setItem('lv',lv)}catch(x){}detail();return}const b=e.target.closest('.rc');if(b)select(b.dataset.id,true)});
+{const az=$('az');let last='';const jump=c=>{if(!c||c===last)return;last=c;const t=$('list').querySelector('[data-l="'+c+'"]');if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+az.addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b){last='';jump(b.dataset.j)}});
+az.addEventListener('pointermove',e=>{if(!e.buttons&&e.pointerType==='mouse')return;const b=document.elementFromPoint(e.clientX,e.clientY);if(b&&b.dataset&&b.dataset.j&&!b.disabled)jump(b.dataset.j)});}
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)select(b.dataset.id,true)});
+$('pick').addEventListener('click',()=>{const pool=D.filter(match);const ready=pool.filter(home);const p=(ready.length?ready:pool);if(!p.length)return;let n;do{n=p[Math.floor(Math.random()*p.length)]}while(p.length>1&&n.id===S.sel);select(n.id,true)});
+render();
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
